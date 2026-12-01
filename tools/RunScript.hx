@@ -8,6 +8,7 @@ import sys.FileSystem;
 class RunScript
 {
 	private static final MEME_VIDEO_EXTENSIONS:Array<String> = [".mp4", ".webm", ".mov", ".avi", ".mkv", ".wmv"];
+	private static var memeErrorVideoShown = false;
 
 	private static function rebuildTools(rebuildBinaries = true):Void
 	{
@@ -195,8 +196,11 @@ class RunScript
 
 	private static function showMemeErrorVideo(outputPath:String, exitCode:Int):Void
 	{
+		if (memeErrorVideoShown) return;
+
 		var video = findMemeErrorVideo();
 		if (video == null) return;
+		memeErrorVideoShown = true;
 
 		var title = getErrorTitle(outputPath, exitCode);
 		var cause = getErrorCause(outputPath, exitCode);
@@ -421,9 +425,10 @@ class RunScript
 			"$panel.Children.Add($causeBorder) | Out-Null",
 			"$panel.Children.Add($media) | Out-Null",
 			"$window.Content = $panel",
+			"$media.Tag = 'not-started'",
 			"$media.add_MediaEnded({ $window.Close() })",
 			"$media.add_MediaFailed({ $window.Close() })",
-			"$window.add_ContentRendered({ $media.Play() })",
+			"$window.add_ContentRendered({ if ($media.Tag -ne 'started') { $media.Tag = 'started'; $media.Play() } })",
 			"$window.add_Closed({ $media.Stop() })",
 			"$window.ShowDialog() | Out-Null"
 		].join("\n");

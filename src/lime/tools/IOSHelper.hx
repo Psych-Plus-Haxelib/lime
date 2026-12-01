@@ -44,7 +44,7 @@ class IOSHelper
 			commands = commands.concat(additionalArguments);
 		}
 
-		System.runCommand(workingDirectory, "xcodebuild", commands);
+		BuildProgress.runCommand(workingDirectory, "xcodebuild", commands, "iOS Xcode build");
 	}
 
 	public static function deploy(project:HXProject, workingDirectory:String):Void
@@ -64,7 +64,7 @@ class IOSHelper
 		archiveCommands.push("-archivePath");
 		archiveCommands.push(Path.combine("build", Path.combine(configuration + "-" + platformName, project.app.file)));
 
-		System.runCommand(workingDirectory, "xcodebuild", archiveCommands);
+		BuildProgress.runCommand(workingDirectory, "xcodebuild", archiveCommands, "iOS archive");
 
 		var supportedExportMethods = ["adhoc", "development", "enterprise", "appstore"];
 		var exportMethods = [];
@@ -94,7 +94,7 @@ class IOSHelper
 			exportCommands.push("-exportPath");
 			exportCommands.push(Path.combine("dist", exportMethod));
 
-			System.runCommand(workingDirectory, "xcodebuild", exportCommands);
+			BuildProgress.runCommand(workingDirectory, "xcodebuild", exportCommands, "iOS package export");
 		}
 	}
 

@@ -43,6 +43,11 @@ class FlashPlatform extends PlatformTarget
 		}
 	}
 
+	public override function getHaxeProgressLabel():String
+	{
+		return "Haxe check and SWF generation";
+	}
+
 	public function new(command:String, _project:HXProject, targetFlags:Map<String, String>)
 	{
 		super(command, _project, targetFlags);

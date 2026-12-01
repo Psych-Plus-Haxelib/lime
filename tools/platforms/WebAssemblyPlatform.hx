@@ -8,6 +8,7 @@ import hxp.NDLL;
 import hxp.Path;
 import hxp.System;
 import lime.tools.AssetHelper;
+import lime.tools.BuildProgress;
 import lime.tools.AssetType;
 import lime.tools.CPPHelper;
 import lime.tools.DeploymentHelper;
@@ -23,6 +24,11 @@ import sys.FileSystem;
 
 class WebAssemblyPlatform extends PlatformTarget
 {
+	public override function getHaxeProgressLabel():String
+	{
+		return "Haxe check and WebAssembly generation";
+	}
+
 	private var dependencyPath:String;
 	private var outputFile:String;
 
@@ -147,7 +153,8 @@ class WebAssemblyPlatform extends PlatformTarget
 
 		project.path(sdkPath);
 
-		System.runCommand("", "emcc", ["-c", targetDirectory + "/obj/Main.cpp", "-o", targetDirectory + "/obj/Main.o"], true, false, true);
+		BuildProgress.runCommand("", "emcc", ["-c", targetDirectory + "/obj/Main.cpp", "-o", targetDirectory + "/obj/Main.o"],
+			"Emscripten C++ compilation", true);
 
 		args = ["Main.o"];
 
@@ -298,7 +305,7 @@ class WebAssemblyPlatform extends PlatformTarget
 
 		// args.push ("../bin/index.html");
 
-		System.runCommand(targetDirectory + "/obj", "emcc", args, true, false, true);
+		BuildProgress.runCommand(targetDirectory + "/obj", "emcc", args, "WebAssembly link", true);
 
 		if (FileSystem.exists(outputFile))
 		{

@@ -32,7 +32,7 @@ class TVOSHelper
 			commands = commands.concat(additionalArguments);
 		}
 
-		System.runCommand(workingDirectory, "xcodebuild", commands);
+		BuildProgress.runCommand(workingDirectory, "xcodebuild", commands, "tvOS Xcode build");
 	}
 
 	public static function deploy(project:HXProject, workingDirectory:String):Void
@@ -52,7 +52,7 @@ class TVOSHelper
 		archiveCommands.push("-archivePath");
 		archiveCommands.push(Path.combine("build", Path.combine(configuration + "-" + platformName, project.app.file)));
 
-		System.runCommand(workingDirectory, "xcodebuild", archiveCommands);
+		BuildProgress.runCommand(workingDirectory, "xcodebuild", archiveCommands, "tvOS archive");
 
 		// generate IPA from xcarchive
 		var exportCommands = commands.concat([]);
@@ -67,7 +67,7 @@ class TVOSHelper
 		exportCommands.push("-exportPath");
 		exportCommands.push(Path.combine("dist", exportMethod));
 
-		System.runCommand(workingDirectory, "xcodebuild", exportCommands);
+		BuildProgress.runCommand(workingDirectory, "xcodebuild", exportCommands, "tvOS package export");
 	}
 
 	private static function getXCodeArgs(project:HXProject):Array<String>

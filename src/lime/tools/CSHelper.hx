@@ -233,7 +233,7 @@ class CSHelper
 			"--unsafe"
 		];
 		if (noCompile) args.push("--no-compile");
-		var code = Haxelib.runCommand(path, args);
+		var code = BuildProgress.runHaxelib(path, args, "C# native build (hxcs)");
 
 		if (code != 0)
 		{
@@ -244,7 +244,7 @@ class CSHelper
 	public static function buildGradleProj(path:String)
 	{
 		var gradlePath = FileSystem.absolutePath(path + "/" + "gradlew");
-		System.runCommand(path, gradlePath, ["build", "assembleRelease"]);
+		BuildProgress.runCommand(path, gradlePath, ["build", "assembleRelease"], "C# Gradle build");
 	}
 
 	inline public static function buildSln(path:String, slnPath:String, task:String = null)
@@ -263,6 +263,6 @@ class CSHelper
 			args.push("/t:" + task);
 		}
 
-		System.runCommand(path, msBuildPath, args);
+		BuildProgress.runCommand(path, msBuildPath, args, "C# solution build");
 	}
 }

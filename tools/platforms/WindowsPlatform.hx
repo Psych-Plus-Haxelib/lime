@@ -11,6 +11,7 @@ import lime.tools.Architecture;
 import lime.tools.Asset;
 import lime.tools.AssetHelper;
 import lime.tools.AssetType;
+import lime.tools.BuildProgress;
 import lime.tools.CPPHelper;
 import lime.tools.CSHelper;
 import lime.tools.DeploymentHelper;
@@ -260,7 +261,7 @@ class WindowsPlatform extends PlatformTarget
 					"/p:Configuration=Release"
 				];
 
-				System.runCommand("", msBuildPath, args);
+				BuildProgress.runCommand("", msBuildPath, args, "Windows Store build");
 				if (noOutput) return;
 
 				if (project.targetFlags.exists("webgl"))
@@ -414,7 +415,9 @@ class WindowsPlatform extends PlatformTarget
 						+ (haxeVersion.length == 5 ? "0" + haxeVersion.charAt(4) : haxeVersion.charAt(4) + haxeVersion.charAt(5));
 				}
 
-				System.runCommand(targetDirectory + "/obj", "haxelib", ["run", "hxjava", "hxjava_build.txt", "--haxe-version", haxeVersionString]);
+				var code = BuildProgress.runHaxelib(targetDirectory + "/obj",
+					["run", "hxjava", "hxjava_build.txt", "--haxe-version", haxeVersionString], "Java build (hxjava)");
+				if (code != 0) Sys.exit(code);
 				System.recursiveCopy(targetDirectory + "/obj/lib", Path.combine(applicationDirectory, "lib"));
 				System.copyFile(targetDirectory + "/obj/ApplicationMain" + (project.debug ? "-Debug" : "") + ".jar",
 					Path.combine(applicationDirectory, project.app.file + ".jar"));
@@ -539,23 +542,7 @@ class WindowsPlatform extends PlatformTarget
 
 	public override function runHaxeWithSourceCheck(args:Array<String>):Void
 	{
-		var hxml:String = null;
-		for (arg in args)
-		{
-			if (arg != null && StringTools.endsWith(arg.toLowerCase(), ".hxml") && FileSystem.exists(arg))
-			{
-				hxml = arg;
-				break;
-			}
-		}
-
-		if (hxml != null)
-		{
-			showHaxeSourceCheck(hxml);
-		}
-
-		Log.println("\n" + Log.accentColor + "[Stage] Running Haxe compiler" + Log.resetColor);
-		System.runCommand("", "haxe", args);
+		super.runHaxeWithSourceCheck(args);
 	}
 
 	public override function showHaxeSourceCheck(hxml:String):Void

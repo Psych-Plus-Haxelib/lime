@@ -198,21 +198,34 @@ class PlatformTarget
 
 	public function runHaxeWithSourceCheck(args:Array<String>):Void
 	{
-		var hxml:String = null;
-		for (arg in args)
+		var exitCode = BuildProgress.runHaxe(args, getHaxeProgressLabel());
+		if (exitCode != 0)
 		{
-			if (arg != null && StringTools.endsWith(arg.toLowerCase(), ".hxml") && FileSystem.exists(arg))
-			{
-				hxml = arg;
-				break;
-			}
+			Log.error("Haxe compiler exited with code " + exitCode);
+		}
+	}
+
+	public function getHaxeProgressLabel():String
+	{
+		if (targetFlags != null)
+		{
+			if (targetFlags.exists("nodejs") || targetFlags.exists("winjs"))
+				return "Haxe check and JavaScript generation";
+			if (targetFlags.exists("java"))
+				return "Haxe check and Java generation";
+			if (targetFlags.exists("cs"))
+				return "Haxe check and C# generation";
+			if (targetFlags.exists("hl"))
+				return "Haxe check and HashLink generation";
+			if (targetFlags.exists("neko"))
+				return "Haxe check and Neko generation";
+			if (targetFlags.exists("cppia"))
+				return "Haxe check and Cppia generation";
+			if (targetFlags.exists("webassembly") || targetFlags.exists("wasm"))
+				return "Haxe check and WebAssembly generation";
 		}
 
-		if (hxml != null)
-			showHaxeSourceCheck(hxml);
-
-		emitStage("Running Haxe compiler");
-		System.runCommand("", "haxe", args);
+		return "";
 	}
 
 	public function showHaxeSourceCheck(hxml:String):Void

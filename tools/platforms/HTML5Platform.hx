@@ -10,6 +10,7 @@ import lime.text.Font;
 #end
 import lime.tools.AssetHelper;
 import lime.tools.AssetType;
+import lime.tools.BuildProgress;
 import lime.tools.DeploymentHelper;
 import lime.tools.ElectronHelper;
 import lime.tools.HTML5Helper;
@@ -39,6 +40,11 @@ class HTML5Platform extends PlatformTarget
 			case "run": "Launching browser";
 			default: super.getCommandStageLabel(command);
 		}
+	}
+
+	public override function getHaxeProgressLabel():String
+	{
+		return "Haxe check and JavaScript generation";
 	}
 
 	public function new(command:String, _project:HXProject, targetFlags:Map<String, String>)
@@ -120,7 +126,7 @@ class HTML5Platform extends PlatformTarget
 			if (command == "build")
 			{
 				var buildCommand = "build:" + (project.targetFlags.exists("final") ? "prod" : "dev");
-				System.runCommand(targetDirectory + "/bin", "npm", ["run", buildCommand, "-s"]);
+				BuildProgress.runCommand(targetDirectory + "/bin", "npm", ["run", buildCommand, "-s"], "JavaScript bundle build");
 			}
 			else
 			{
@@ -550,7 +556,7 @@ class HTML5Platform extends PlatformTarget
 			ProjectHelper.recursiveSmartCopyTemplate(project, "html5/npm", targetDirectory + "/bin", context);
 			if (!FileSystem.exists(targetDirectory + "/bin/node_modules"))
 			{
-				System.runCommand(targetDirectory + "/bin", "npm", ["install", "-s"]);
+				BuildProgress.runCommand(targetDirectory + "/bin", "npm", ["install", "-s"], "Installing web dependencies");
 			}
 		}
 

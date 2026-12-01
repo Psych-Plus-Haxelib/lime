@@ -116,7 +116,7 @@ class CPPHelper
 
 			Sys.putEnv("HXCPP_EXIT_ON_ERROR", "");
 
-			var code = Haxelib.runCommand(path, args);
+			var code = BuildProgress.runHaxelib(path, args, "C++ native build (" + buildFile + ")");
 
 			if (code != 0)
 			{
@@ -275,6 +275,10 @@ class CPPHelper
 
 		Sys.putEnv("HXCPP_EXIT_ON_ERROR", "");
 
-		Haxelib.runCommand(path, args);
+		var code = BuildProgress.runHaxelib(path, args, "C++ library rebuild (" + buildFile + ")");
+		if (code != 0)
+		{
+			Sys.exit(code);
+		}
 	}
 }

@@ -10,6 +10,7 @@ import hxp.System;
 import lime.tools.Architecture;
 import lime.tools.AssetHelper;
 import lime.tools.AssetType;
+import lime.tools.BuildProgress;
 import lime.tools.CPPHelper;
 import lime.tools.DeploymentHelper;
 import lime.tools.HXProject;
@@ -248,7 +249,9 @@ class LinuxPlatform extends PlatformTarget
 					+ (haxeVersion.length == 5 ? "0" + haxeVersion.charAt(4) : haxeVersion.charAt(4) + haxeVersion.charAt(5));
 			}
 
-			System.runCommand(targetDirectory + "/obj", "haxelib", ["run", "hxjava", "hxjava_build.txt", "--haxe-version", haxeVersionString]);
+			var code = BuildProgress.runHaxelib(targetDirectory + "/obj",
+				["run", "hxjava", "hxjava_build.txt", "--haxe-version", haxeVersionString], "Java build (hxjava)");
+			if (code != 0) Sys.exit(code);
 			System.recursiveCopy(targetDirectory + "/obj/lib", Path.combine(applicationDirectory, "lib"));
 			System.copyFile(targetDirectory + "/obj/ApplicationMain" + (project.debug ? "-Debug" : "") + ".jar",
 				Path.combine(applicationDirectory, project.app.file + ".jar"));

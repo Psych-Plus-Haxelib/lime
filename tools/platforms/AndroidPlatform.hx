@@ -274,22 +274,7 @@ class AndroidPlatform extends PlatformTarget
 
 	public override function runHaxeWithSourceCheck(args:Array<String>):Void
 	{
-		var hxml:String = null;
-		for (arg in args)
-		{
-			if (arg != null && StringTools.endsWith(arg.toLowerCase(), ".hxml") && FileSystem.exists(arg))
-			{
-				hxml = arg;
-				break;
-			}
-		}
-
-		if (hxml != null)
-		{
-			showHaxeSourceCheck(hxml);
-		}
-
-		System.runCommand("", "haxe", args);
+		super.runHaxeWithSourceCheck(args);
 	}
 
 	public override function showHaxeSourceCheck(hxml:String):Void

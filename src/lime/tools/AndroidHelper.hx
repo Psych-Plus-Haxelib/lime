@@ -44,11 +44,11 @@ class AndroidHelper
 		if (System.hostPlatform != WINDOWS)
 		{
 			System.runCommand("", "chmod", ["755", Path.combine(projectDirectory, "gradlew")]);
-			System.runCommand(projectDirectory, "./gradlew", args);
+			BuildProgress.runCommand(projectDirectory, "./gradlew", args, "Android Gradle build");
 		}
 		else
 		{
-			System.runCommand(projectDirectory, "gradlew", args);
+			BuildProgress.runCommand(projectDirectory, "gradlew", args, "Android Gradle build");
 		}
 	}
 

@@ -151,7 +151,15 @@ class TizenHelper
 			}
 		}
 
-		System.runCommand(workingDirectory, Path.combine(sdkDirectory, "tools/ide/bin/" + command), args);
+		var label = switch (command)
+		{
+			case "native-packaging": "Tizen package build";
+			case "native-install": "Tizen package install";
+			case "native-run": "Launching Tizen app";
+			default: "Tizen " + command;
+		}
+
+		BuildProgress.runCommand(workingDirectory, Path.combine(sdkDirectory, "tools/ide/bin/" + command), args, label);
 	}
 
 	public static function trace(project:HXProject, follow:Bool = true):Void

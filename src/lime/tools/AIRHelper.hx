@@ -228,7 +228,7 @@ class AIRHelper
 			}
 		}
 
-		System.runCommand(workingDirectory, project.defines.get("AIR_SDK") + "/bin/adt", args);
+		BuildProgress.runCommand(workingDirectory, project.defines.get("AIR_SDK") + "/bin/adt", args, "AIR package build");
 
 		return targetPath + extension;
 	}
