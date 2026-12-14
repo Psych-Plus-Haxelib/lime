@@ -14,6 +14,17 @@ class ProjectHelper
 	// private static var doubleVarMatch = new EReg ("\\$\\${(.*?)}", "");
 	private static var varMatch = new EReg("{{(.*?)}}", "");
 
+	public static function resolveFileLock(targetPath:String):Bool
+	{
+		if (Sys.systemName() != "Windows") return false;
+		try
+		{
+			var helper = Path.combine(Haxelib.getPath(new Haxelib("lime"), true), "tools/resolve-file-lock.ps1");
+			return FileSystem.exists(helper) && Sys.command("powershell.exe", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", helper, targetPath]) == 0;
+		}
+		catch (_:Dynamic) return false;
+	}
+
 	public static function copyLibrary(project:HXProject, ndll:NDLL, directoryName:String, namePrefix:String, nameSuffix:String, targetDirectory:String,
 			allowDebug:Bool = false, targetSuffix:String = null)
 	{
@@ -44,7 +55,12 @@ class ProjectHelper
 				}
 				catch (e:Dynamic)
 				{
-					Log.error("Cannot copy to \"" + targetPath + "\", is the file in use?");
+					var resolved = false;
+					if (resolveFileLock(targetPath))
+					{
+						try { File.copy(path, targetPath); resolved = true; } catch (_:Dynamic) {}
+					}
+					if (!resolved) Log.error("Cannot copy to \"" + targetPath + "\"; build cancelled.");
 				}
 			}
 			else
